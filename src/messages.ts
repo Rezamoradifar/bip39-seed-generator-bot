@@ -38,26 +38,23 @@ Anyone who has your seed phrase has *full, irreversible control* over any wallet
 export const groupChatWarning =
   '🚫 For your security, seed phrases can only be generated in a *private chat* with this bot — not in groups, supergroups, or channels.\n\nOpen a direct chat with the bot and try again.';
 
-function escapeMarkdownV2(text: string): string {
-  return text.replace(/[_*[\]()~`>#+\-=|{}.!\\]/g, (match) => `\\${match}`);
+/**
+ * Standalone message containing ONLY the seed phrase in a code block.
+ * Kept free of any other text so the tap-and-hold-to-copy target on
+ * Telegram is unambiguous — surrounding text in the same bubble was
+ * making it hard to tell what to press to copy.
+ */
+export function seedCodeBlockMessage(length: SeedLength, mnemonic: string): string {
+  return [`✅ *${length}\\-word BIP\\-39 seed phrase*`, '👇 Tap and hold the box below, then choose *Copy*\\.', '```', mnemonic, '```'].join('\n');
 }
 
-export function seedMessage(length: SeedLength, mnemonic: string, autoDeleteSeconds: number): string {
-  const words = mnemonic.split(' ');
-  const numbered = words.map((word, i) => `${i + 1}\\. ${escapeMarkdownV2(word)}`).join('\n');
-
+export function seedInfoMessage(autoDeleteSeconds: number): string {
   const deleteNotice =
     autoDeleteSeconds > 0
-      ? `⏱ This message will self\\-destruct in *${autoDeleteSeconds}s* — record it somewhere safe *right now*\\.`
-      : '⏱ Auto\\-delete is disabled for this message — delete it yourself once you have recorded the phrase\\.';
+      ? `⏱ Both messages above will self\\-destruct in *${autoDeleteSeconds}s* — record the phrase somewhere safe *right now*\\.`
+      : '⏱ Auto\\-delete is disabled — delete both messages above yourself once you have recorded the phrase\\.';
 
   return [
-    `✅ *${length}\\-word BIP\\-39 seed phrase*`,
-    '```',
-    mnemonic,
-    '```',
-    numbered,
-    '',
     '⚠️ *SECURITY WARNING*',
     'Anyone with this phrase has *full control* of any wallet derived from it\\. Never share it, never type it into a website or another bot, and never store it digitally in plain text\\.',
     '',
