@@ -120,11 +120,32 @@ docker run -d \
 
 ### 1. Choose long polling vs. webhooks
 
-This bot uses `bot.launch()` (long polling) by default, which works out of the box behind NAT/firewalls with no public endpoint required — a good default for a single-instance bot. For higher-throughput deployments, switch to webhooks (Telegraf supports `bot.launch({ webhook: { domain, port } })` behind a reverse proxy with TLS). Long polling is sufficient for typical bot traffic and is simpler to operate securely.
+This bot uses `bot.launch()` (long polling) by default, which works out of the box behind NAT/firewalls with no public endpoint required — a good default for a single-instance bot. **No port needs to be opened or listened on** for this mode; the bot only makes outbound HTTPS requests to Telegram's API. For higher-throughput deployments, switch to webhooks (Telegraf supports `bot.launch({ webhook: { domain, port } })` behind a reverse proxy with TLS) — only then does a port come into play.
 
 ### 2. Run as a non-root, restart-on-failure service
 
-**Option A — Docker (recommended)**
+**Option A — pm2 (simplest for a single VPS)**
+
+```bash
+# On the server, as a non-root user
+sudo apt update && sudo apt install -y nodejs npm   # or use nvm/nodesource for Node 18+
+sudo npm install -g pm2
+
+git clone https://github.com/Rezamoradifar/bip39-seed-generator-bot.git
+cd bip39-seed-generator-bot
+npm install
+cp .env.example .env
+nano .env   # set BOT_TOKEN=... (paste the token from @BotFather)
+
+npm run build
+pm2 start dist/index.js --name bip39-bot
+pm2 save
+pm2 startup   # follow the printed command to enable auto-start on server reboot
+```
+
+Useful pm2 commands: `pm2 logs bip39-bot`, `pm2 restart bip39-bot`, `pm2 status`.
+
+**Option B — Docker (recommended for reproducibility)**
 
 ```bash
 docker run -d \
@@ -139,7 +160,7 @@ docker run -d \
 
 `--read-only` is safe here because the bot never writes to disk. `--memory`/`--cpus` cap resource usage.
 
-**Option B — systemd**
+**Option C — systemd**
 
 ```ini
 # /etc/systemd/system/bip39-bot.service
