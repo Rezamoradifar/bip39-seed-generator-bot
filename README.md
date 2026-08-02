@@ -36,8 +36,13 @@ bip39-seed-generator-bot/
 │   ├── seed.ts       # BIP-39 generation (crypto + bip39)
 │   ├── messages.ts   # user-facing text templates
 │   └── index.ts      # Telegraf bot wiring & command handlers
+├── tests/
+│   ├── seed.test.ts
+│   ├── messages.test.ts
+│   └── config.test.ts
 ├── package.json
 ├── tsconfig.json
+├── jest.config.js
 ├── Dockerfile
 ├── .dockerignore
 ├── .env.example
@@ -77,6 +82,19 @@ npm start
 ```
 
 Then open a private chat with your bot on Telegram and send `/start`.
+
+## Testing
+
+```bash
+npm test
+```
+
+Unit tests (Jest) cover:
+- `src/seed.ts` — correct word counts for 12/18/24, mnemonic validity (`bip39.validateMnemonic`), all words drawn from the official wordlist, and that successive calls produce different mnemonics.
+- `src/messages.ts` — the seed code block stays isolated from other text, and warning/auto-delete text renders correctly.
+- `src/config.ts` — required `BOT_TOKEN` validation and `AUTO_DELETE_SECONDS` defaulting/parsing.
+
+No test ever asserts on or logs a real generated mnemonic's contents beyond checking its shape/validity in-memory during the test run.
 
 ## Environment variables
 
